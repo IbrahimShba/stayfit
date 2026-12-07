@@ -1,7 +1,7 @@
 // JOB: the top menu bar with links to every page.
 import { NavLink } from "react-router-dom";
 
-function Navbar() {
+function Navbar({ user, onLogout }) {
   // NavLink adds the class "active" to the page we are on
   return (
     <nav className="navbar navbar-expand-md navbar-dark brand-nav">
@@ -12,11 +12,21 @@ function Navbar() {
           <span className="navbar-toggler-icon"></span>
         </button>
         <div className="collapse navbar-collapse" id="menu">
-          <ul className="navbar-nav ms-auto">
+          <ul className="navbar-nav ms-auto align-items-md-center">
             <li className="nav-item"><NavLink className="nav-link" to="/" end>Home</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/features">Features</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/about">About</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/contact">Contact</NavLink></li>
+            {/* Logged in: show Logout. Not logged in: show Log in */}
+            {user ? (
+              <li className="nav-item ms-md-3">
+                <button className="btn btn-brand btn-sm" onClick={onLogout}>
+                  Log out ({user.name})
+                </button>
+              </li>
+            ) : (
+              <li className="nav-item"><NavLink className="nav-link" to="/login">Log in</NavLink></li>
+            )}
           </ul>
         </div>
       </div>
