@@ -12,19 +12,19 @@ function About() {
         <h2 className="h4 mt-4">How it works</h2>
         <p>
           You pick a day, add your water, meals, workouts and sleep, and the app adds
-          everything up for you. Your data is saved in your own browser, so nothing is
-          sent to a server.
+          everything up for you. Your data is saved in your own account, so you see only
+          your days after you log in.
         </p>
         <h2 className="h4 mt-4">Built with</h2>
         <ul>
           <li>React and React Router</li>
           <li>Bootstrap for the responsive layout</li>
           <li>Recharts for the charts</li>
+          <li>Node.js and Express for the server</li>
+          <li>PostgreSQL for the database</li>
           <li>Git, GitHub and Vercel</li>
         </ul>
-
       </div>
-
       {/* Who made the app: its own full-width block, so the card sits in the center */}
       <div className="col-12">
         <div className="card stat-card p-4 mt-4 mx-auto text-center" style={{ maxWidth: "600px" }}>
@@ -35,5 +35,4 @@ function About() {
     </div>
   );
 }
-
 export default About;

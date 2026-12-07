@@ -1,5 +1,5 @@
 // JOB: the main file. It keeps all the data and decides which page to show.
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
@@ -10,15 +10,7 @@ import Contact from "./pages/Contact.jsx";
 import DayLog from "./pages/DayLog.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
-
-// Read the saved data from the browser (localStorage). If nothing is saved, start empty.
-function loadLogs() {
-  const saved = localStorage.getItem("stayfit-logs");
-  if (saved) {
-    return JSON.parse(saved);
-  }
-  return {};
-}
+import { askServer } from "./api.js";
 
 // Who is logged in? Returns null if nobody is.
 function loadUser() {
@@ -30,39 +22,74 @@ function loadUser() {
 }
 
 function App() {
-  // "logs" holds every day the user logged, like { "2026-11-16": { water: 3, ... } }
-  const [logs, setLogs] = useState(loadLogs());
+  // "logs" holds every day of this user. null means "not loaded yet".
+  const [logs, setLogs] = useState(null);
+  const [loadError, setLoadError] = useState("");
   // "user" is the logged in person, or null
   const [user, setUser] = useState(loadUser());
 
-  // Save one day: update the data on screen AND in the browser
-  function updateDay(date, newDay) {
-    const newLogs = Object.assign({}, logs); // make a copy of all logs
-    newLogs[date] = newDay;                  // put the new day inside
-    setLogs(newLogs);                        // show it on screen
-    localStorage.setItem("stayfit-logs", JSON.stringify(newLogs)); // keep it saved
+  // Get this user's days from the server
+  async function loadLogs() {
+    const token = localStorage.getItem("stayfit-token");
+    const answer = await askServer("GET", "/api/days");
+
+    // If the account changed while we were waiting, ignore this answer
+    if (token !== localStorage.getItem("stayfit-token")) {
+      return;
+    }
+
+    if (answer.expired) {
+      handleLogout();
+    } else if (answer.error) {
+      setLoadError(answer.error);
+    } else {
+      setLoadError("");
+      setLogs(answer);
+    }
   }
+
+  // useEffect runs this code when the page opens and every time "user" changes
+  useEffect(() => {
+    if (user) {
+      loadLogs();
+    }
+  }, [user]);
 
   // After login or signup: keep the token and the user in the browser
   function handleLogin(answer) {
     localStorage.setItem("stayfit-token", answer.token);
     localStorage.setItem("stayfit-user", JSON.stringify(answer.user));
+    setLogs(null);
+    setLoadError("");
     setUser(answer.user);
   }
 
-  // Logout: forget the token and the user
+  // Logout: forget the token, the user and the days
   function handleLogout() {
     localStorage.removeItem("stayfit-token");
     localStorage.removeItem("stayfit-user");
+    setLogs(null);
+    setLoadError("");
     setUser(null);
   }
 
-  // Protected page: show it only if logged in, else go to the login page
+  // Protected page: needs a logged in user AND the loaded days
   function protect(page) {
-    if (user) {
-      return page;
+    if (!user) {
+      return <Navigate to="/login" replace />;
     }
-    return <Navigate to="/login" replace />;
+    if (loadError) {
+      return (
+        <div className="alert alert-danger">
+          {loadError}
+          <button className="btn btn-sm btn-outline-dark ms-3" onClick={loadLogs}>Try again</button>
+        </div>
+      );
+    }
+    if (logs === null) {
+      return <p className="text-center">Loading...</p>;
+    }
+    return page;
   }
 
   // Login and signup pages: if already logged in, go to Home
@@ -83,12 +110,12 @@ function App() {
         <Routes>
           <Route path="/" element={protect(<Home logs={logs} />)} />
           <Route path="/about" element={<About />} />
-          <Route path="/features" element={<Features logs={logs} />} />
+          <Route path="/features" element={<Features logs={logs || {}} />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={guestOnly(<Login onLogin={handleLogin} />)} />
           <Route path="/signup" element={guestOnly(<Signup onLogin={handleLogin} />)} />
           {/* The dynamic page: ":date" changes in the link */}
-          <Route path="/log/:date" element={protect(<DayLog logs={logs} updateDay={updateDay} />)} />
+          <Route path="/log/:date" element={protect(<DayLog logs={logs} reload={loadLogs} />)} />
         </Routes>
       </main>
       <Footer />
