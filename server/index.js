@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const pool = require("./db.js");
 const authRoutes = require("./auth.js");
+const dayRoutes = require("./days.js");
 
 const app = express();
 app.use(cors());         // allow the React site to call this server
@@ -15,6 +16,7 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.use("/api", authRoutes); // /api/signup and /api/login
+app.use("/api", dayRoutes);  // days, meals and workouts
 
 // Unknown link
 app.use((req, res) => {
@@ -31,6 +33,11 @@ app.use((error, req, res, next) => {
 });
 
 const port = process.env.PORT || 5000;
-app.listen(port, () => {
+app.listen(port, (error) => {
+  if (error) {
+    // for example: another server is already using this port
+    console.log("The server could not start: " + error.message);
+    return;
+  }
   console.log("StayFit server is running on http://localhost:" + port);
 });
