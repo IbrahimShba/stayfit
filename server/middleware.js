@@ -1,4 +1,4 @@
-// JOB: checks the login token before a protected route runs.
+// JOB: checks the login token (and the role) before a protected route runs.
 const jwt = require("jsonwebtoken");
 
 function requireLogin(req, res, next) {
@@ -13,4 +13,13 @@ function requireLogin(req, res, next) {
   next(); // the token is good, continue to the route
 }
 
+// RBAC: only an admin may continue. Always use it AFTER requireLogin.
+function requireAdmin(req, res, next) {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ error: "Only an admin can do this." });
+  }
+  next();
+}
+
 module.exports = requireLogin;
+module.exports.requireAdmin = requireAdmin;

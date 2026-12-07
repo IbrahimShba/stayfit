@@ -4,6 +4,7 @@ const cors = require("cors");
 const pool = require("./db.js");
 const authRoutes = require("./auth.js");
 const dayRoutes = require("./days.js");
+const adminRoutes = require("./admin.js");
 
 const app = express();
 app.use(cors());         // allow the React site to call this server
@@ -17,6 +18,7 @@ app.get("/api/health", async (req, res) => {
 
 app.use("/api", authRoutes); // /api/signup and /api/login
 app.use("/api", dayRoutes);  // days, meals and workouts
+app.use("/api", adminRoutes); // admin only
 
 // Unknown link
 app.use((req, res) => {
