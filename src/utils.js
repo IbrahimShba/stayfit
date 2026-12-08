@@ -57,3 +57,21 @@ export function moveDate(date, step) {
   d.setDate(d.getDate() + step);
   return formatDate(d);
 }
+
+// Add up the last 7 days: water, calories, workout minutes
+// and how many of those days have something logged
+export function weekTotals(logs) {
+  const week = { water: 0, calories: 0, minutes: 0, daysLogged: 0 };
+  const dates = lastDays(7);
+  for (const date of dates) {
+    // logs[date] is empty (undefined) when that day was never saved
+    if (logs[date]) {
+      week.daysLogged = week.daysLogged + 1;
+    }
+    const d = getDay(logs, date);
+    week.water = week.water + d.water;
+    week.calories = week.calories + totalCalories(d);
+    week.minutes = week.minutes + totalMinutes(d);
+  }
+  return week;
+}

@@ -1,11 +1,13 @@
-// JOB: the main page. Shows today numbers and the 7-day charts.
+// JOB: the main page. Shows today numbers, the week summary and the 7-day charts.
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
-import { getToday, getDay, totalCalories, totalMinutes, lastDays } from "../utils.js";
+import { getToday, getDay, totalCalories, totalMinutes, lastDays, weekTotals } from "../utils.js";
 
 function Home({ logs }) {
   const today = getToday();
   const day = getDay(logs, today);
+  // The totals of the last 7 days
+  const week = weekTotals(logs);
 
   // Build the data for the chart: one item for each of the last 7 days
   const chartData = lastDays(7).map((date) => {
@@ -49,6 +51,39 @@ function Home({ logs }) {
             <div className="icon">😴</div>
             <div className="number">{day.sleep}</div>
             hours of sleep
+          </div>
+        </div>
+      </div>
+
+      {/* The week summary: the totals of the last 7 days */}
+      <h2 className="h4 mb-3">This week</h2>
+      <div className="row g-3 mb-5">
+        <div className="col-6 col-md-3">
+          <div className="card stat-card p-3 text-center">
+            <div className="icon">📅</div>
+            <div className="number">{week.daysLogged} / 7</div>
+            days logged
+          </div>
+        </div>
+        <div className="col-6 col-md-3">
+          <div className="card stat-card p-3 text-center">
+            <div className="icon">💧</div>
+            <div className="number">{week.water}</div>
+            glasses of water
+          </div>
+        </div>
+        <div className="col-6 col-md-3">
+          <div className="card stat-card p-3 text-center">
+            <div className="icon">🍎</div>
+            <div className="number">{week.calories}</div>
+            calories eaten
+          </div>
+        </div>
+        <div className="col-6 col-md-3">
+          <div className="card stat-card p-3 text-center">
+            <div className="icon">🏃</div>
+            <div className="number">{week.minutes}</div>
+            workout minutes
           </div>
         </div>
       </div>
