@@ -1,6 +1,6 @@
 # StayFit 💪
 
-**StayFit** is a wellness tracker website. Every day you can write down how much water you drank, what you ate, how long you exercised and how many hours you slept. The app adds everything up for you and shows it in easy charts. In Phase 2 it has real accounts: you sign up, log in, and your data is saved in a database on a server.
+**StayFit** is a wellness tracker website. Every day you can write down how much water you drank, what you ate, how long you exercised and how many hours you slept. The app adds everything up for you, compares it with daily goals and shows it in easy charts. In Phase 2 it has real accounts: you sign up, log in, and your data is saved in a database on a server.
 
 - **Live website (frontend, Vercel):** https://stayfit-ib.vercel.app/
 - **Backend API (Render):** https://stayfit-api-594k.onrender.com (health check: `/api/health`)
@@ -16,7 +16,7 @@
 
 ## Project Description
 
-Many people want to eat better, move more and sleep well, but they forget what they did during the week. StayFit solves this: you create an account, pick a day, add your water, meals, workouts and sleep, and the app shows your totals, a "This week" summary and two 7-day charts.
+Many people want to eat better, move more and sleep well, but they forget what they did during the week. StayFit solves this: you create an account, pick a day, add your water, meals, workouts and sleep, and the app shows today's goals with progress bars, a "This week" summary and two 7-day charts. Logged-in users can also send a message to the admin from the Contact page.
 
 **Phase 1** was a React website that saved data in the browser (localStorage). **Phase 2** adds a Node.js backend, a PostgreSQL database, login/signup and roles. The Phase 1 version is kept in Git with the tag `phase1`.
 
@@ -25,9 +25,10 @@ Many people want to eat better, move more and sleep well, but they forget what t
 - Sign up and log in (passwords are hashed, login uses a token)
 - Each user sees and edits only their own data
 - Log water (glasses), meals (with calories), workouts (with minutes) and sleep (hours) for any day
-- Home page with today's numbers, a "This week" summary and two 7-day bar charts (calories and workout minutes)
+- Home page with "Today's goals" (progress bars for water, calories, workout minutes and sleep), a "This week" summary and two 7-day bar charts (calories and workout minutes)
 - Features page with a list of all the days you logged
-- **Admin dashboard** (admin only): number of users, admins and logged days, plus a table of all users
+- **Contact page** for logged-in users: the message is saved in the database (the name and email come from the account)
+- **Admin dashboard** (admin only): number of users, admins, logged days and messages, a table of all users, and an inbox where the admin reads and deletes messages
 - **Role-based access control (RBAC):** two roles, `user` and `admin`. The server checks the role, so a normal user gets a 403 error on admin links
 - Data validation and error messages (for example: wrong password, email already used, negative numbers)
 - Responsive design: works on desktop and on mobile (with a mobile menu button)
@@ -40,7 +41,7 @@ Many people want to eat better, move more and sleep well, but they forget what t
 | Day Log (dynamic page) | `/log/:date` | Logged-in users |
 | Features | `/features` | Everyone |
 | About | `/about` | Everyone |
-| Contact | `/contact` | Everyone (shows a thank-you message, no server) |
+| Contact | `/contact` | Everyone can open it, but only logged-in users can send (visitors see "Log in to contact us") |
 | Log in | `/login` | Visitors not logged in |
 | Sign up | `/signup` | Visitors not logged in |
 | Admin | `/admin` | Admin only (a normal user is sent to Home) |
@@ -68,11 +69,11 @@ The **Day Log** page is the dynamic page: it reads the date from the link with `
 - Frontend on [Vercel](https://vercel.com/) (hobby plan)
 - Git and GitHub: version control
 
-The design styles (colors, hero section, cards) are in `src/index.css`. No pre-built website template was used. The libraries above are cited as required.
+The design styles (colors, hero section, cards, progress bars) are in `src/index.css`. No pre-built website template was used. The libraries above are cited as required.
 
 ## Database
 
-Four tables. A user has many days, and a day has many meals and many workouts. The full code is in `server/schema.sql`.
+Five tables. A user has many days, and a day has many meals and many workouts. The `messages` table stands alone. The full code is in `server/schema.sql`.
 
 | Table | Main columns | Relation |
 |-------|--------------|----------|
@@ -80,8 +81,9 @@ Four tables. A user has many days, and a day has many meals and many workouts. T
 | `day_logs` | id, user_id, log_date, water, sleep | `user_id` points to `users` (one user, many days; each date only once per user) |
 | `meals` | id, day_log_id, name, calories | `day_log_id` points to `day_logs` |
 | `workouts` | id, day_log_id, name, minutes | `day_log_id` points to `day_logs` |
+| `messages` | id, name, email, message, created_at | no foreign key: name and email are copied from the sender's account |
 
-Deleting a user deletes their days, meals and workouts too (`ON DELETE CASCADE`). The tables also have checks, for example calories and minutes cannot be negative, and sleep is between 0 and 24.
+Deleting a user deletes their days, meals and workouts too (`ON DELETE CASCADE`). The tables also have checks, for example calories and minutes cannot be negative, and sleep is between 0 and 24. A message can have up to 1000 letters.
 
 ## API
 
@@ -98,14 +100,19 @@ All links start with `/api`. Links marked "token" need the header `Authorization
 | POST | `/api/days/:date/workouts` | token | Adds a workout (`name`, `minutes`) |
 | DELETE | `/api/meals/:id` | token | Deletes one of your meals |
 | DELETE | `/api/workouts/:id` | token | Deletes one of your workouts |
+| POST | `/api/messages` | token | Sends a Contact message (`message` only; name and email come from the account) |
 | GET | `/api/admin/users` | token + admin role | Lists all users with the number of days each logged |
+| GET | `/api/admin/messages` | token + admin role | Lists all Contact messages, newest first |
+| DELETE | `/api/admin/messages/:id` | token + admin role | Deletes one message |
 
 ## Security
 
 - Passwords are never saved as text, only as a bcrypt hash.
 - Wrong email and wrong password give the same message, so nobody can find out which emails exist.
 - Every data route uses the user id from the token, so a user can only reach their own data.
-- The admin route is checked on the server (`requireAdmin`), not only hidden on the screen.
+- The admin routes are checked on the server (`requireAdmin`), not only hidden on the screen.
+- Contact messages need a login, and the server takes the name and email from the account, so a visitor cannot send spam or fake a sender.
+- The inbox keeps at most 500 messages, so it cannot fill the free database.
 - Secrets (`DATABASE_URL`, `JWT_SECRET`) are in `.env` and in the Render settings. They are not in Git.
 
 ## Setup Instructions
@@ -134,7 +141,7 @@ JWT_SECRET=any long random text
 PORT=5000
 ```
 
-Create the tables by running `server/schema.sql` in your database (for example in the Neon SQL editor). Then start the server:
+Create the 5 tables by running `server/schema.sql` in your database (for example in the Neon SQL editor). Then start the server:
 
 ```
 node index.js
@@ -179,10 +186,11 @@ stayfit/
 ├── server/               the backend (Node.js + Express)
 │   ├── index.js          starts the server, connects the routes, handles errors
 │   ├── db.js             connection to PostgreSQL
-│   ├── schema.sql        creates the 4 tables
+│   ├── schema.sql        creates the 5 tables
 │   ├── auth.js           signup and login
 │   ├── middleware.js     requireLogin and requireAdmin
 │   ├── days.js           days, meals and workouts (CRUD + validation)
+│   ├── messages.js       Contact messages (send, admin list, admin delete)
 │   └── admin.js          admin only: list of users
 └── src/                  the frontend (React)
     ├── main.jsx          starting file: loads React, Bootstrap and the router
@@ -194,13 +202,13 @@ stayfit/
     │   ├── Navbar.jsx    top menu bar (Log in / Log out, Admin link for admins)
     │   └── Footer.jsx    bottom bar
     └── pages/
-        ├── Home.jsx      today's numbers, "This week" summary and charts
-        ├── Features.jsx
-        ├── About.jsx
-        ├── Contact.jsx
+        ├── Home.jsx      today's goals, "This week" summary and charts
+        ├── Features.jsx  the features and the list of logged days
+        ├── About.jsx     what the app is and who made it
+        ├── Contact.jsx   send a message (login needed)
         ├── Login.jsx
         ├── Signup.jsx
-        ├── Admin.jsx     admin dashboard
+        ├── Admin.jsx     admin dashboard: users table and messages inbox
         └── DayLog.jsx    the dynamic page
 ```
 
@@ -232,13 +240,14 @@ stayfit/
 
 ## Version Control
 
-The project was built step by step with Git. Phase 1 is marked with the tag `phase1`. All Phase 2 work was done on the branch `phase2` with clear commits (login and signup pages, logs through the API, admin dashboard, weekly summary), and then merged into `main`.
+The project was built step by step with Git. Phase 1 is marked with the tag `phase1`. All Phase 2 work was done on the branch `phase2` with clear commits (login and signup pages, logs through the API, admin dashboard, weekly summary, redesign, Contact messages and admin inbox), and then merged into `main`.
 
 ## Future Scope
 
-- Daily goals with progress bars
+- Goals that each user can change (now they are fixed numbers)
 - Email notifications
 - Delete users from the admin page
+- Dark mode
 - Limit the server (CORS) to the StayFit website only
 
 ## Credits

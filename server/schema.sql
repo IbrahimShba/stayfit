@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS workouts (
   minutes    INTEGER NOT NULL CHECK (minutes >= 0)
 );
 
--- 5) Messages from the Contact page (anyone can send, only the admin can read)
+-- 5) Messages from the Contact page (only logged-in users can send, only the admin can read)
+--    No foreign key: the name and email are copied from the sender's account.
 CREATE TABLE IF NOT EXISTS messages (
   id         SERIAL PRIMARY KEY,
   name       VARCHAR(100)  NOT NULL,
