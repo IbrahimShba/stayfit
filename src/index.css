@@ -27,6 +27,7 @@ h1, h2, h3 { font-weight: 800; }
 .brand-nav .nav-link { color: #cfe6e4; font-weight: 600; }
 .brand-nav .nav-link:hover { color: #fff; }
 .brand-nav .nav-link.active { color: #fff; border-bottom: 3px solid var(--sun); }
+
 /* small round label with the user's name */
 .user-pill {
   background: var(--mint);
@@ -68,12 +69,28 @@ h1, h2, h3 { font-weight: 800; }
 .goal-bar { height: 0.7rem; border-radius: 50rem; background: #e3efed; }
 .goal-bar .progress-bar { border-radius: 50rem; transition: width 0.5s; }
 
+/* ---------- Topic cards: white card with a colored line on top ---------- */
+.topic-card { border-top: 5px solid var(--teal); }
+.topic-water { border-top-color: var(--water); }
+.topic-food { border-top-color: var(--food); }
+.topic-move { border-top-color: var(--move); }
+.topic-sleep { border-top-color: var(--sleep); }
+.topic-card .number { font-size: 1.8rem; font-weight: 800; }
+.topic-card .goal-of { font-size: 1rem; font-weight: 600; color: #6b8189; }
+
+/* ---------- Day Log: dark bar with the date and the two arrows ---------- */
+.day-header {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+}
+
 /* ---------- Buttons: round, yellow main button ---------- */
 .btn { border-radius: 50rem; }
 .btn-brand { background: var(--sun); color: var(--ink); font-weight: 800; border: 0; }
 .btn-brand:hover { background: #e0a020; color: var(--ink); }
 .btn-brand:disabled { background: var(--sun); color: var(--ink); opacity: 0.6; }
-
 .list-group-item { border-color: #e3efed; }
 
 /* ---------- Login and Signup ---------- */
