@@ -10,6 +10,7 @@ import Contact from "./pages/Contact.jsx";
 import DayLog from "./pages/DayLog.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
+import Admin from "./pages/Admin.jsx";
 import { askServer } from "./api.js";
 
 // Who is logged in? Returns null if nobody is.
@@ -32,12 +33,10 @@ function App() {
   async function loadLogs() {
     const token = localStorage.getItem("stayfit-token");
     const answer = await askServer("GET", "/api/days");
-
     // If the account changed while we were waiting, ignore this answer
     if (token !== localStorage.getItem("stayfit-token")) {
       return;
     }
-
     if (answer.expired) {
       handleLogout();
     } else if (answer.error) {
@@ -92,6 +91,18 @@ function App() {
     return page;
   }
 
+  // Admin page: not logged in -> login. Normal user -> Home.
+  // (The server also checks the role, this is only for the screen.)
+  function adminOnly(page) {
+    if (!user) {
+      return <Navigate to="/login" replace />;
+    }
+    if (user.role !== "admin") {
+      return <Navigate to="/" replace />;
+    }
+    return page;
+  }
+
   // Login and signup pages: if already logged in, go to Home
   function guestOnly(page) {
     if (user) {
@@ -114,6 +125,7 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={guestOnly(<Login onLogin={handleLogin} />)} />
           <Route path="/signup" element={guestOnly(<Signup onLogin={handleLogin} />)} />
+          <Route path="/admin" element={adminOnly(<Admin onLogout={handleLogout} />)} />
           {/* The dynamic page: ":date" changes in the link */}
           <Route path="/log/:date" element={protect(<DayLog logs={logs} reload={loadLogs} />)} />
         </Routes>

@@ -17,6 +17,12 @@ function Navbar({ user, onLogout }) {
             <li className="nav-item"><NavLink className="nav-link" to="/features">Features</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/about">About</NavLink></li>
             <li className="nav-item"><NavLink className="nav-link" to="/contact">Contact</NavLink></li>
+
+            {/* The Admin link is shown only when the user's role is admin */}
+            {user && user.role === "admin" && (
+              <li className="nav-item"><NavLink className="nav-link" to="/admin">Admin</NavLink></li>
+            )}
+
             {/* Logged in: show Logout. Not logged in: show Log in */}
             {user ? (
               <li className="nav-item ms-md-3">
