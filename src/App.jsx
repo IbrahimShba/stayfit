@@ -86,7 +86,12 @@ function App() {
       );
     }
     if (logs === null) {
-      return <p className="text-center">Loading...</p>;
+      // The free server may be asleep, so we tell the user to wait
+      return (
+        <p className="text-center py-5">
+          Loading your data... if the free server was asleep, this can take up to a minute.
+        </p>
+      );
     }
     return page;
   }
@@ -116,13 +121,15 @@ function App() {
     // so the footer is pushed to the bottom even on short pages
     <div className="d-flex flex-column min-vh-100">
       <Navbar user={user} onLogout={handleLogout} />
+
       {/* flex-grow-1 = the main part takes all the free space */}
       <main className="container py-4 flex-grow-1">
         <Routes>
-          <Route path="/" element={protect(<Home logs={logs} />)} />
+          <Route path="/" element={protect(<Home logs={logs} user={user} />)} />
           <Route path="/about" element={<About />} />
           <Route path="/features" element={<Features logs={logs || {}} />} />
-          <Route path="/contact" element={<Contact />} />
+          {/* Contact: a visitor sees "Log in to contact us" */}
+          <Route path="/contact" element={<Contact user={user} />} />
           <Route path="/login" element={guestOnly(<Login onLogin={handleLogin} />)} />
           <Route path="/signup" element={guestOnly(<Signup onLogin={handleLogin} />)} />
           <Route path="/admin" element={adminOnly(<Admin onLogout={handleLogout} />)} />
@@ -130,6 +137,7 @@ function App() {
           <Route path="/log/:date" element={protect(<DayLog logs={logs} reload={loadLogs} />)} />
         </Routes>
       </main>
+
       <Footer />
     </div>
   );

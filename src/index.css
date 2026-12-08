@@ -1,12 +1,16 @@
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap");
 
-/* Our 4 main colors. We reuse them everywhere. */
+/* Our main colors. We reuse them everywhere, so the whole design can change from here. */
 :root {
-  --ink: #12303a;
-  --teal: #0e7c86;
+  --ink: #12303a;        /* dark text */
+  --teal: #0e7c86;       /* main color */
   --teal-dark: #095a62;
-  --mint: #e3f4f1;
-  --sun: #f2b134;
+  --mint: #e3f4f1;       /* light background of cards */
+  --sun: #f2b134;        /* yellow for buttons */
+  --water: #3b9be0;      /* blue  = water */
+  --food: #ef7b45;       /* orange = calories */
+  --move: #2eaa6b;       /* green = workouts */
+  --sleep: #7b6fd6;      /* purple = sleep */
 }
 
 body {
@@ -17,23 +21,32 @@ body {
 
 h1, h2, h3 { font-weight: 800; }
 
-/* Top menu bar (stays at the top when scrolling) */
+/* ---------- Top menu bar (dark blue, stays at the top when scrolling) ---------- */
 .brand-nav { background: var(--ink); position: sticky; top: 0; z-index: 10; }
+.brand-nav .navbar-brand { color: #fff; font-weight: 800; font-size: 1.3rem; }
 .brand-nav .nav-link { color: #cfe6e4; font-weight: 600; }
 .brand-nav .nav-link:hover { color: #fff; }
 .brand-nav .nav-link.active { color: #fff; border-bottom: 3px solid var(--sun); }
+/* small round label with the user's name */
+.user-pill {
+  background: var(--mint);
+  color: var(--teal-dark);
+  font-weight: 700;
+  border-radius: 50rem;
+  padding: 0.25rem 0.8rem;
+}
 
-/* Big green box at the top of Home */
+/* ---------- Big colored box at the top of Home ---------- */
 .hero {
   background: linear-gradient(135deg, var(--teal), var(--teal-dark));
   color: #fff;
   border-radius: 1.5rem;
-  padding: 4rem 1.5rem;
+  padding: 2.5rem 1.5rem;
   box-shadow: 0 10px 30px rgba(14, 124, 134, 0.25);
 }
-.hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); }
+.hero h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); }
 
-/* All cards: white, rounded, soft shadow */
+/* ---------- Cards: white, rounded, soft shadow ---------- */
 .card {
   border: 0;
   border-radius: 1rem;
@@ -46,11 +59,28 @@ h1, h2, h3 { font-weight: 800; }
 .stat-card .icon { font-size: 1.8rem; }
 .stat-card .number { font-size: 2rem; font-weight: 800; color: var(--teal); }
 
-/* Round buttons, yellow main button */
+/* ---------- Daily goal cards (white card + progress bar) ---------- */
+.goal-card { transition: transform 0.2s; }
+.goal-card:hover { transform: translateY(-4px); }
+.goal-card .icon { font-size: 1.8rem; }
+.goal-card .number { font-size: 1.8rem; font-weight: 800; }
+.goal-card .goal-of { font-size: 1rem; font-weight: 600; color: #6b8189; }
+.goal-bar { height: 0.7rem; border-radius: 50rem; background: #e3efed; }
+.goal-bar .progress-bar { border-radius: 50rem; transition: width 0.5s; }
+
+/* ---------- Buttons: round, yellow main button ---------- */
 .btn { border-radius: 50rem; }
 .btn-brand { background: var(--sun); color: var(--ink); font-weight: 800; border: 0; }
 .btn-brand:hover { background: #e0a020; color: var(--ink); }
+.btn-brand:disabled { background: var(--sun); color: var(--ink); opacity: 0.6; }
 
 .list-group-item { border-color: #e3efed; }
 
+/* ---------- Login and Signup ---------- */
+.auth-card { padding: 2rem; }
+.auth-icon { font-size: 3rem; text-align: center; }
+.form-control { border-radius: 0.7rem; padding: 0.6rem 0.9rem; }
+.form-control:focus { border-color: var(--teal); box-shadow: 0 0 0 0.2rem rgba(14, 124, 134, 0.2); }
+
+/* ---------- Footer (dark blue, like the top bar) ---------- */
 footer { background: var(--ink); color: #cfe6e4; }

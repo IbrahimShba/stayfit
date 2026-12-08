@@ -6,11 +6,14 @@ function Navbar({ user, onLogout }) {
   return (
     <nav className="navbar navbar-expand-md navbar-dark brand-nav">
       <div className="container">
-        <NavLink className="navbar-brand fw-bold" to="/">💪 StayFit</NavLink>
+        <NavLink className="navbar-brand" to="/">💪 StayFit</NavLink>
+
+        {/* The button that opens the menu on a phone */}
         <button className="navbar-toggler" type="button"
           data-bs-toggle="collapse" data-bs-target="#menu">
           <span className="navbar-toggler-icon"></span>
         </button>
+
         <div className="collapse navbar-collapse" id="menu">
           <ul className="navbar-nav ms-auto align-items-md-center">
             <li className="nav-item"><NavLink className="nav-link" to="/" end>Home</NavLink></li>
@@ -23,15 +26,23 @@ function Navbar({ user, onLogout }) {
               <li className="nav-item"><NavLink className="nav-link" to="/admin">Admin</NavLink></li>
             )}
 
-            {/* Logged in: show Logout. Not logged in: show Log in */}
+            {/* Logged in: name and Log out. Not logged in: Log in and Sign up */}
             {user ? (
-              <li className="nav-item ms-md-3">
-                <button className="btn btn-brand btn-sm" onClick={onLogout}>
-                  Log out ({user.name})
-                </button>
-              </li>
+              <>
+                <li className="nav-item ms-md-3 my-2 my-md-0">
+                  <span className="user-pill">👤 {user.name}</span>
+                </li>
+                <li className="nav-item ms-md-2">
+                  <button className="btn btn-brand btn-sm" onClick={onLogout}>Log out</button>
+                </li>
+              </>
             ) : (
-              <li className="nav-item"><NavLink className="nav-link" to="/login">Log in</NavLink></li>
+              <>
+                <li className="nav-item"><NavLink className="nav-link" to="/login">Log in</NavLink></li>
+                <li className="nav-item ms-md-2">
+                  <NavLink className="btn btn-brand btn-sm" to="/signup">Sign up</NavLink>
+                </li>
+              </>
             )}
           </ul>
         </div>
