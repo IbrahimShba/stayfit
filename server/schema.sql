@@ -36,3 +36,12 @@ CREATE TABLE IF NOT EXISTS workouts (
   name       VARCHAR(100) NOT NULL,
   minutes    INTEGER NOT NULL CHECK (minutes >= 0)
 );
+
+-- 5) Messages from the Contact page (anyone can send, only the admin can read)
+CREATE TABLE IF NOT EXISTS messages (
+  id         SERIAL PRIMARY KEY,
+  name       VARCHAR(100)  NOT NULL,
+  email      VARCHAR(200)  NOT NULL,
+  message    VARCHAR(1000) NOT NULL,
+  created_at TIMESTAMP     NOT NULL DEFAULT NOW()
+);

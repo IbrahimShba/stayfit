@@ -5,8 +5,10 @@ const pool = require("./db.js");
 const authRoutes = require("./auth.js");
 const dayRoutes = require("./days.js");
 const adminRoutes = require("./admin.js");
+const messageRoutes = require("./messages.js");
 
 const app = express();
+
 app.use(cors());         // allow the React site to call this server
 app.use(express.json()); // read JSON sent by the site
 
@@ -16,9 +18,10 @@ app.get("/api/health", async (req, res) => {
   res.json({ ok: true, users: Number(result.rows[0].count) });
 });
 
-app.use("/api", authRoutes); // /api/signup and /api/login
-app.use("/api", dayRoutes);  // days, meals and workouts
-app.use("/api", adminRoutes); // admin only
+app.use("/api", authRoutes);    // /api/signup and /api/login
+app.use("/api", dayRoutes);     // days, meals and workouts
+app.use("/api", adminRoutes);   // admin only
+app.use("/api", messageRoutes); // contact messages
 
 // Unknown link
 app.use((req, res) => {
